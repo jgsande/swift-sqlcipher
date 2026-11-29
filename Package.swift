@@ -97,19 +97,19 @@ let features: [CSetting] = [
     .define("SQLITE_ENABLE_STAT4", .when(traits: ["ENABLE_STAT4"])),
 ]
 
-// Apple → CommonCrypto. Android and Linux → BoringSSL (swift-crypto's CCryptoBoringSSL). Both give
+// Apple → CommonCrypto. Android, Linux and Windows → BoringSSL (swift-crypto's CCryptoBoringSSL). Both give
 // hardware AES. No platform selects LibTomCrypt, and the SQLCipher target does not compile it.
 let appleCryptoPlatforms: [Platform] = [.iOS, .macOS, .macCatalyst, .tvOS, .watchOS, .visionOS]
-let boringsslCryptoPlatforms: [Platform] = [.android, .linux]
+let boringsslCryptoPlatforms: [Platform] = [.android, .linux, .windows]
 
 let sqlcipherConfiguration: [CSetting] = [
-    // Android and Linux route SQLCipher through swift-crypto's BoringSSL (CCryptoBoringSSL) for
+    // Android, Linux and Windows route SQLCipher through swift-crypto's BoringSSL (CCryptoBoringSSL) for
     // hardware AES. `boringssl/sqlcipher_boringssl.h` declares the 27 functions the OpenSSL provider
     // calls, under CCryptoBoringSSL's prefixed names, from swift-crypto 4.5.2: check them again when
     // swift-crypto's `Sources/CCryptoBoringSSL/hash.txt` names a new BoringSSL revision. This package
     // does not link BoringSSL itself: the code comes from the consumer's link of swift-crypto's
-    // `Crypto` product, which carries CCryptoBoringSSL on Android and Linux. A consumer that does not
-    // link `Crypto` fails to link on those platforms.
+    // `Crypto` product, which carries CCryptoBoringSSL on Android, Linux and Windows. A consumer that does
+    // not link `Crypto` fails to link on those platforms.
     .headerSearchPath("boringssl", .when(platforms: boringsslCryptoPlatforms)),
     .define("SQLCIPHER_SWIFT_CRYPTO_BORINGSSL", .when(platforms: boringsslCryptoPlatforms)),
     .define("SQLITE_HAS_CODEC"),
@@ -130,7 +130,7 @@ let sqlcipherConfiguration: [CSetting] = [
     // `LTC_AES_NI && LTC_AMD64_SSE4_1`), so on ARM it falls back to the pure-software
     // table-based rijndael.
     //
-    // Android and Linux → BoringSSL via swift-crypto's CCryptoBoringSSL (`SQLCIPHER_CRYPTO_OPENSSL`).
+    // Android, Linux and Windows → BoringSSL via swift-crypto's CCryptoBoringSSL (`SQLCIPHER_CRYPTO_OPENSSL`).
     // BoringSSL runs AES on the CPU's AES instructions when the CPU has them (ARMv8 crypto
     // extensions, `aesv8-armv8`, or AES-NI on x86-64), where LibTomCrypt falls back to software
     // rijndael on ARM. No platform selects
