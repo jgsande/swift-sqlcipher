@@ -54360,7 +54360,9 @@ static int winOpen(
   }
 
   if( 0==sqlite3_uri_boolean(zName, "exclusive", 0) ){
-    dwShareMode = FILE_SHARE_READ | FILE_SHARE_WRITE;
+    /* Shared for deletion too, so that a database file can be deleted or
+    ** renamed over while it is open, as on POSIX. */
+    dwShareMode = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
   }else{
     dwShareMode = 0;
   }
